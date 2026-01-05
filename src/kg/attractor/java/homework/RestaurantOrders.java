@@ -5,7 +5,7 @@ import com.google.gson.Gson;
 import kg.attractor.java.homework.domain.Customer;
 import kg.attractor.java.homework.domain.Item;
 import kg.attractor.java.homework.domain.Order;
-
+import java.util.Locale;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,9 +44,7 @@ public class RestaurantOrders {
 
     //----------------------------------------------------------------------
 
-    /**
-     * Печать всех заказов
-     */
+
     public void printOrders() {
         orders.forEach(o -> System.out.printf(
                 "%s | %s | home=%s | total=%.2f%n",
@@ -57,9 +55,7 @@ public class RestaurantOrders {
         ));
     }
 
-    /**
-     * N заказов с наибольшей суммой
-     */
+
     public List<Order> topNOrders(int n) {
         return orders.stream()
                 .sorted(Comparator.comparingDouble(Order::getTotal).reversed())
@@ -67,9 +63,6 @@ public class RestaurantOrders {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * N заказов с наименьшей суммой
-     */
     public List<Order> bottomNOrders(int n) {
         return orders.stream()
                 .sorted(Comparator.comparingDouble(Order::getTotal))
@@ -77,19 +70,12 @@ public class RestaurantOrders {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Все заказы с доставкой на дом
-     */
     public List<Order> homeDeliveryOrders() {
         return orders.stream()
                 .filter(Order::isHomeDelivery)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Самый и наименее прибыльный заказ НА ДОМ
-     * БЕЗ сортировки
-     */
     public List<Order> mostAndLeastProfitableHomeDelivery() {
         Order max = null;
         Order min = null;
@@ -105,28 +91,18 @@ public class RestaurantOrders {
         return List.of(max, min);
     }
 
-    /**
-     * Заказы в диапазоне сумм
-     */
     public List<Order> ordersBetween(double minOrderTotal, double maxOrderTotal) {
         return orders.stream()
                 .filter(o -> o.getTotal() > minOrderTotal && o.getTotal() < maxOrderTotal)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Общая сумма всех заказов
-     */
     public double totalOrdersSum() {
         return orders.stream()
                 .mapToDouble(Order::getTotal)
                 .sum();
     }
 
-    /**
-     * Уникальные email клиентов (отсортированные)
-     * ВАЖНО: без sorted() / sort()
-     */
     public List<String> sortedUniqueCustomerEmails() {
         Set<String> emails = new TreeSet<>();
         for (Order o : orders) {
@@ -135,29 +111,15 @@ public class RestaurantOrders {
         return new ArrayList<>(emails);
     }
 
-    /**
-     * Алиас (если в Main или в проверке используется другое имя)
-     */
     public List<String> sortedUniqueEmails() {
         return sortedUniqueCustomerEmails();
     }
 
-    // ---------------------------------------------------------------------
-    // --------------------------- TASK 2 ----------------------------------
-    // ---------------------------------------------------------------------
-
-    /**
-     * (Task2) Заказы, сгруппированные по имени заказчика.
-     * Важно: один клиент может иметь разные email, но одинаковое имя => это один клиент.
-     */
     public Map<String, List<Order>> ordersGroupedByCustomerName() {
         return orders.stream()
                 .collect(Collectors.groupingBy(o -> o.getCustomer().getFullName()));
     }
 
-    /**
-     * (Task2) Общая сумма заказов для каждого уникального заказчика (по имени).
-     */
     public Map<String, Double> totalSumByCustomerName() {
         return orders.stream()
                 .collect(Collectors.groupingBy(
@@ -166,10 +128,6 @@ public class RestaurantOrders {
                 ));
     }
 
-    /**
-     * (Task2) Клиент (по имени) с максимальной суммой всех заказов.
-     * Возвращаем объект Customer из первого найденного заказа этого имени.
-     */
     public Customer customerWithMaxTotal() {
         Map<String, Double> totals = totalSumByCustomerName();
 
@@ -193,9 +151,6 @@ public class RestaurantOrders {
                 .orElse(null);
     }
 
-    /**
-     * (Task2) Клиент (по имени) с минимальной суммой всех заказов.
-     */
     public Customer customerWithMinTotal() {
         Map<String, Double> totals = totalSumByCustomerName();
 
@@ -219,11 +174,6 @@ public class RestaurantOrders {
                 .orElse(null);
     }
 
-    /**
-     * (Task2) Сколько было продано каких товаров (группировка товаров по суммарному количеству).
-     * Ключ: Item (equals/hashCode не учитывают amount) => удобно для группировки.
-     * Значение: суммарное количество по всем заказам.
-     */
     public Map<Item, Integer> itemsSoldByTotalAmount() {
         return orders.stream()
                 .flatMap(o -> o.getItems().stream())

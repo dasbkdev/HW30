@@ -5,13 +5,14 @@ import com.google.gson.Gson;
 import kg.attractor.java.homework.domain.Customer;
 import kg.attractor.java.homework.domain.Item;
 import kg.attractor.java.homework.domain.Order;
-import java.util.Locale;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -40,10 +41,6 @@ public class RestaurantOrders {
     public List<Order> getOrders() {
         return orders;
     }
-    // Этот блок кода менять нельзя! КОНЕЦ!
-
-    //----------------------------------------------------------------------
-
 
     public void printOrders() {
         orders.forEach(o -> System.out.printf(
@@ -91,6 +88,7 @@ public class RestaurantOrders {
         return List.of(max, min);
     }
 
+
     public List<Order> ordersBetween(double minOrderTotal, double maxOrderTotal) {
         return orders.stream()
                 .filter(o -> o.getTotal() > minOrderTotal && o.getTotal() < maxOrderTotal)
@@ -111,6 +109,7 @@ public class RestaurantOrders {
         return new ArrayList<>(emails);
     }
 
+
     public List<String> sortedUniqueEmails() {
         return sortedUniqueCustomerEmails();
     }
@@ -119,6 +118,7 @@ public class RestaurantOrders {
         return orders.stream()
                 .collect(Collectors.groupingBy(o -> o.getCustomer().getFullName()));
     }
+
 
     public Map<String, Double> totalSumByCustomerName() {
         return orders.stream()
@@ -181,5 +181,31 @@ public class RestaurantOrders {
                         item -> item,
                         Collectors.summingInt(Item::getAmount)
                 ));
+    }
+
+    // ------------------------ TASK 3 (BONUS) -----------------------------
+
+
+    public List<String> emailsOfCustomersWhoOrderedItem(String itemName) {
+        if (itemName == null || itemName.isBlank()) {
+            return List.of();
+        }
+
+        String target = itemName.trim().toLowerCase(Locale.ROOT);
+
+        Set<String> customerNames = orders.stream()
+                .filter(o -> o.getItems().stream()
+                        .anyMatch(i -> i.getName().trim().toLowerCase(Locale.ROOT).equals(target)))
+                .map(o -> o.getCustomer().getFullName())
+                .collect(Collectors.toSet());
+
+        Set<String> emails = new TreeSet<>();
+        for (Order o : orders) {
+            if (customerNames.contains(o.getCustomer().getFullName())) {
+                emails.add(o.getCustomer().getEmail());
+            }
+        }
+
+        return new ArrayList<>(emails);
     }
 }

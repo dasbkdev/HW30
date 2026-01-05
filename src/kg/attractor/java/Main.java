@@ -3,54 +3,67 @@ package kg.attractor.java;
 import kg.attractor.java.homework.RestaurantOrders;
 import kg.attractor.java.lesson.MovieCollection;
 
+
 public class Main {
 
     public static void main(String[] args) {
 
-        // ==============================
-        // Код для занятия (НЕ ТРОГАЕМ)
-        // ==============================
         var movieCollection = MovieCollection.readFromJson();
 
-        // ==============================
-        // Проверка домашнего задания
-        // ==============================
-        System.out.println("=== ПРОВЕРКА ДОМАШНЕГО ЗАДАНИЯ: ЗАКАЗЫ РЕСТОРАНА ===");
+        System.out.println("=== ПРОВЕРКА TASK 2: ГРУППИРОВКИ И АГРЕГАЦИИ ===");
 
-        // выберите любой файл
-        RestaurantOrders ro = RestaurantOrders.read("orders_100.json");
-        // RestaurantOrders ro = RestaurantOrders.read("orders_1000.json");
-        // RestaurantOrders ro = RestaurantOrders.read("orders_10_000.json");
+        RestaurantOrders ro = RestaurantOrders.read("orders_1000.json");
 
-        System.out.println("\n--- Общая сумма всех заказов ---");
-        System.out.println(ro.totalOrdersSum());
+        System.out.println("\n--- 1) Уникальные заказчики (по имени) и их заказы ---");
+        var grouped = ro.ordersGroupedByCustomerName();
+        System.out.println("Количество уникальных заказчиков (по имени): " + grouped.size());
 
-        System.out.println("\n--- Топ-3 заказа по сумме ---");
-        ro.topNOrders(3).forEach(o ->
-                System.out.printf("Сумма заказа: %.2f%n", o.getTotal())
-        );
+        grouped.entrySet().stream().limit(3).forEach(e -> {
+            String name = e.getKey();
+            var orders = e.getValue();
+            System.out.println("\nКлиент: " + name + " | Кол-во заказов: " + orders.size());
+            orders.stream().limit(3).forEach(o ->
+                    System.out.printf("  total=%.2f | доставка=%s | email=%s%n",
+                            o.getTotal(),
+                            o.isHomeDelivery(),
+                            o.getCustomer().getEmail())
+            );
+        });
 
-        System.out.println("\n--- Три заказа с наименьшей суммой ---");
-        ro.bottomNOrders(3).forEach(o ->
-                System.out.printf("Сумма заказа: %.2f%n", o.getTotal())
-        );
+        System.out.println("\n--- 2) Общая сумма заказов по каждому клиенту (по имени) ---");
+        var totalsByName = ro.totalSumByCustomerName();
+        System.out.println("Пример (первые 5):");
+        totalsByName.entrySet().stream()
+                .limit(5)
+                .forEach(e -> System.out.printf("%s -> %.2f%n", e.getKey(), e.getValue()));
 
-        System.out.println("\n--- Количество заказов с доставкой на дом ---");
-        System.out.println(ro.homeDeliveryOrders().size());
+        System.out.println("\n--- 3) Клиент с максимальной суммой всех заказов ---");
+        var maxCustomer = ro.customerWithMaxTotal();
+        if (maxCustomer == null) {
+            System.out.println("Нет данных");
+        } else {
+            double sum = totalsByName.getOrDefault(maxCustomer.getFullName(), 0.0);
+            System.out.printf("Максимум: %s | сумма=%.2f%n", maxCustomer.getFullName(), sum);
+        }
 
-        System.out.println("\n--- Самый и наименее прибыльный заказ с доставкой на дом ---");
-        ro.mostAndLeastProfitableHomeDelivery().forEach(o ->
-                System.out.printf("Сумма заказа: %.2f%n", o.getTotal())
-        );
+        System.out.println("\n--- 4) Клиент с минимальной суммой всех заказов ---");
+        var minCustomer = ro.customerWithMinTotal();
+        if (minCustomer == null) {
+            System.out.println("Нет данных");
+        } else {
+            double sum = totalsByName.getOrDefault(minCustomer.getFullName(), 0.0);
+            System.out.printf("Минимум: %s | сумма=%.2f%n", minCustomer.getFullName(), sum);
+        }
 
-        System.out.println("\n--- Заказы с суммой от 100 до 300 ---");
-        ro.ordersBetween(100, 300).forEach(o ->
-                System.out.printf("Сумма заказа: %.2f%n", o.getTotal())
-        );
-
-        System.out.println("\n--- Уникальные email клиентов (отсортированные) ---");
-        ro.sortedUniqueCustomerEmails().forEach(System.out::println);
-
-        System.out.println("\n=== ПРОВЕРКА ЗАВЕРШЕНА ===");
+        System.out.println("\n--- 5) Сколько продано каких товаров (топ-10 по количеству) ---");
+        var itemsSold = ro.itemsSoldByTotalAmount();
+        itemsSold.entrySet().stream()
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(10)
+                .forEach(e -> System.out.printf("%s (%s) -> %d шт.%n",
+                        e.getKey().getName(),
+                        e.getKey().getType(),
+                        e.getValue()
+                ));
     }
 }
